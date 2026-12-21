@@ -70,4 +70,20 @@ save.onclick=async e=>{e.preventDefault();e.stopPropagation();save.textContent='
 (async()=>{if(!window.claude?.use)return;const[art,assets]=await Promise.all([claude.use('artifact'),claude.use('assets')]);if(!art||!assets)return;canUpload=true;show(true);
 document.addEventListener('click',e=>{const add=e.target.closest('button[data-add]');if(add){const pick=document.createElement('input');pick.type='file';pick.multiple=true;pick.accept='image/jpeg,image/png,image/webp';pick.onchange=async()=>{if(!pick.files.length)return;add.disabled=true;add.textContent='Uploading…';try{const next={...photos};let n=Date.now();for(const f of pick.files)next[add.dataset.add+'-extra-'+n++]=(await assets.upload(f)).url;await art.publish(build(next));photos=next;show(true)}catch(err){add.disabled=false;add.textContent='Upload failed, try again'}};pick.click();return}if(e.target.closest('.ph.adj'))e.preventDefault();const btn=e.target.closest('.ph button[data-act]');if(!btn)return;e.preventDefault();const box=btn.closest('.ph'),key=box.dataset.slot;if(btn.dataset.act==='adjust'){adjust(box,key);return}if(btn.dataset.act==='remove'){if(btn.textContent==='Remove'){btn.textContent='Confirm remove';return}(async()=>{const next={...photos};delete next[key];delete next['pos:'+key];try{await art.publish(build(next));photos=next;show(true)}catch(err){btn.textContent='Remove failed'}})();return}const input=document.createElement('input');input.type='file';input.accept='image/jpeg,image/png,image/webp';
 input.onchange=async()=>{if(!input.files[0])return;btn.textContent='Uploading…';try{const up=await assets.upload(input.files[0]);const next={...photos,[key]:up.url};delete next['pos:'+key];await art.publish(build(next));photos=next}catch(err){btn.textContent='Upload failed: '+(err.message||err.code)}};input.click()})})();
-</script></body></html>
+</script>
+<script id="stats">
+// GoatCounter: counts each section as its own page, plus clicks on inquiry, email and Instagram links.
+window.goatcounter={no_onload:true};
+(()=>{const names={collections:'Collections',spotlights:'Look spotlights',about:'About',custom:'Custom & stagewear',inquire:'Inquire','club-goth':'Club Goth','dark-blade':'Dark Blade','balloon-pants':'Balloon pants','asymmetrical-jacket':'Asymmetrical jacket','mini-skirt':'Mini skirt'};
+let first=true;const send=v=>window.goatcounter.count&&window.goatcounter.count(v);
+const view=()=>{if(!window.goatcounter.count)return;const h=location.hash.slice(1),known=Object.hasOwn(names,h),v={path:known?'/'+h:'/',title:known?names[h]:'Home'};if(!first)v.referrer='';first=false;send(v)};
+window.statsReady=view;addEventListener('hashchange',view);
+const click=e=>{if(e.type==='auxclick'&&e.button!==1)return;const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');let n;
+if(h==='#inquire')n=a.closest('header')?['click-inquire-menu','Inquire button (menu)']:['click-start-inquiry','Start an inquiry button'];
+else if(h.startsWith('mailto:'))n=h.includes('?')?['click-email-piece','Email me about a piece button']:['click-email-address','Email address link'];
+else if(h.includes('instagram.com'))n=['click-instagram','Instagram link'];
+if(n)send({path:n[0],title:n[1],event:true,referrer:''})};
+document.addEventListener('click',click);document.addEventListener('auxclick',click)})();
+</script>
+<script data-goatcounter="https://keyaguptadesigns.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="statsReady()"></script>
+</body></html>
